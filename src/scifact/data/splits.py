@@ -35,3 +35,48 @@ def split_train(
     fit.sort(key=lambda c: c.id)
     tune.sort(key=lambda c: c.id)
     return fit, tune
+
+
+def claim_groups(claims: list[Claim]) -> list[list[Claim]]:
+    """Group claims connected through any shared abstract, directly or through a chain.
+
+    SciFact's negated claims cite the same abstracts as the originals (OQ-009), so the members of
+    a group are not independent of each other.
+
+    `cited_doc_ids` is used only to decide who belongs together. It never reaches a model.
+    """
+    parent = {c.id: c.id for c in claims}
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    first_claim: dict[int, int] = {}
+    for c in claims:
+        for doc in {*c.cited_doc_ids, *c.evidence}:
+            parent[find(c.id)] = find(first_claim.setdefault(doc, c.id))
+
+    groups: dict[int, list[Claim]] = {}
+    for c in sorted(claims, key=lambda c: c.id):
+        groups.setdefault(find(c.id), []).append(c)
+    return list(groups.values())
+
+
+def group_folds(claims: list[Claim], n_folds: int = 5, seed: int = SPLIT_SEED) -> list[list[Claim]]:
+    """Divide claims into folds, keeping every group of related claims in one fold.
+
+    Under a random split, a model trained on one twin has already been shown the answer to the
+    other. Largest groups are placed first, each into the fold with the fewest evidence-bearing
+    claims, because those are the claims retrieval metrics are computed on.
+    """
+    ordered = claim_groups(claims)
+    random.Random(seed).shuffle(ordered)  # noqa: S311
+    ordered.sort(key=len, reverse=True)  # stable: random order within one size
+
+    folds: list[list[Claim]] = [[] for _ in range(n_folds)]
+    for group in ordered:
+        target = min(folds, key=lambda f: (sum(c.has_evidence for c in f), len(f)))
+        target.extend(group)
+    return [sorted(f, key=lambda c: c.id) for f in folds]

@@ -3,11 +3,29 @@
 > A cold session reads **this file first**, then `docs/PROJECT_PLAN.md`, then the current
 > milestone file in `milestones/`.
 
-**Last updated:** 2026-10-27
+**Last updated:** 2026-12-24
 **Current stage:** Stage 3 part 2 — the reranker
 **Branch:** `feat/stage-3-reranker` (exercise branch: `exercise/ndcg-at-k`)
 
 ---
+
+## UPDATE 2026-12-24 -- newest, read this first
+
+- **Which conversation:** "File review and next steps" is the main one. The "(fork)" stopped on
+  2026-10-07 and holds nothing extra.
+- **Mounir does not want a shallow project.** Optional enhancements are NOT dropped; each is
+  offered at its stage and he decides. He approved the reranker design (1A, 2A+B, 3 pointwise,
+  4 measure).
+- **Folders:** reranker work happens in the git worktree `.claude/worktrees/reranker`
+  (`feat/stage-3-reranker`). The main folder is on `exercise/ndcg-at-k` for his exercise.
+- **Measured (train, n=505):** RRF of BM25 + MedCPT: hit@1 81.0 [77.4, 84.4], MRR 0.874, no
+  training. This is the baseline the reranker must beat. Shortlist ceiling (union): 99.2% at depth
+  10 (16 abstracts read), 99.8% at 20 (33 read), 99.8% at 50 (84 read).
+- **OQ-015:** 58.4% of train_tune's evidence claims share a gold abstract with train_fit. Grouped
+  5-fold split built as the fix. Making it the official protocol is his decision.
+- **Next:** results of 3 seeds x 5 folds (`outputs/rerank/`), `scripts/eval_reranker.py`, error
+  analysis, PR with 3 review questions; then his cost-per-claim logging, enhancement A decision,
+  Stage 3 interview round.
 
 ## UPDATE 2026-10-27 -- read before the 2026-10-13 block below
 

@@ -438,3 +438,23 @@ their "test". Consequences for this project:
 
 Mitigation: use model cards only to exclude, never to rank. Choose among candidates on `train`
 only, and report every dev number with this caveat.
+
+## OQ-015 — train_fit / train_tune leaks for a trained reranker — FINDING, 2026-12-24
+
+**Raised by Claude; the protocol change is Mounir's decision and is still OPEN.**
+
+Measured by `scripts/measure_shortlist.py`: of the 101 evidence-bearing claims in `train_tune`,
+**59 (58.4%)** have a gold abstract that is also a training positive in `train_fit`. The split
+shuffles claims at random, and SciFact's claims share abstracts (OQ-009). A model that memorises
+"this abstract is usually right" would score well on those 59 without learning to rank.
+
+BM25 and off-the-shelf encoders are unaffected, because they fit nothing. The Stage 2 fine-tuned
+verifier used this split, so its tune numbers may carry the same problem. Not yet measured.
+
+Alternative built: `group_folds`, 5 folds of `train` in which claims connected by any shared
+abstract stay together. Zero shared gold abstracts between folds, and all 505 evidence-bearing
+claims get an out-of-fold score, against 101 for `train_tune`. Dev stays untouched, unlike the
+shipped cross-validation folds rejected in OQ-002.
+
+**The same issue is waiting at dev:** OQ-009 found near-twins of dev claims in train. A dev number
+for any trained model must be reported separately for claims with and without a shared abstract.
