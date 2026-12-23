@@ -23,9 +23,14 @@
   10 (16 abstracts read), 99.8% at 20 (33 read), 99.8% at 50 (84 read).
 - **OQ-015:** 58.4% of train_tune's evidence claims share a gold abstract with train_fit. Grouped
   5-fold split built as the fix. Making it the official protocol is his decision.
-- **Next:** results of 3 seeds x 5 folds (`outputs/rerank/`), `scripts/eval_reranker.py`, error
-  analysis, PR with 3 review questions; then his cost-per-claim logging, enhancement A decision,
-  Stage 3 interview round.
+- **RESULTS DONE (docs/concepts/12):** hit@1 at depth 10: RRF 0.810, tuned MiniLM 0.827, MedCPT
+  cross-encoder untrained **0.853** (best; beats RRF by 0.044 [0.008, 0.078]). Training improved
+  MiniLM by 0.029 [0.009, 0.051] but was not shown to beat RRF. Depth 10 is enough. Whole
+  abstracts, not sentence chunks. PR #4 (ndcg_at_k, written by Claude at his request) is merged.
+- **Waiting on Mounir:** (1) fine-tune the MedCPT cross-encoder? Fits this GPU at batch 8, not
+  16; about 27 min per seed estimated. (2) enhancement A, the unlabelled-answer check: its hold
+  condition ("until the reranker works") is now met. (3) grouped folds as official protocol.
+- **Then:** cost per claim (Claude writes it and teaches it), PR, Stage 3 interview round, Stage 4.
 
 ## UPDATE 2026-10-27 -- read before the 2026-10-13 block below
 

@@ -458,3 +458,9 @@ shipped cross-validation folds rejected in OQ-002.
 
 **The same issue is waiting at dev:** OQ-009 found near-twins of dev claims in train. A dev number
 for any trained model must be reported separately for claims with and without a shared abstract.
+
+**Update 2026-12-24, effect measured:** the overlap is real, but its effect was NOT demonstrated.
+The same `train_tune` claims, scored by a model trained on the random split and one trained on
+grouped folds (hit@1, one seed): 0.881 vs 0.864 on the 59 overlapping claims, 0.810 vs 0.833 on
+the other 42. Each gap is one claim. So the earlier wording "would score well" is a risk, not a
+finding. The grouped split is still preferred: it removes the risk and tests 505 claims, not 101.
