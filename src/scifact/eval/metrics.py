@@ -11,6 +11,7 @@ does not carry its interval invites exactly the comparison it cannot support.
 
 from __future__ import annotations
 
+import math
 import random
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -97,9 +98,10 @@ def reciprocal_rank(ranked: Sequence[int], gold: set[int]) -> float:
 
 
 def ndcg_at_k(ranked: Sequence[int], gold: set[int], k: int) -> float:
-    """Normalised discounted cumulative gain at k, with binary relevance. EXERCISE: Mounir's.
+    """Normalised discounted cumulative gain at k, with binary relevance.
 
-    Spec (the tests in tests/test_ndcg.py are the acceptance gate):
+    Unlike MRR, which stops at the first gold item, this counts every gold item in the top k.
+
     * gain of the item at rank i (1-based) is 1 if it is in `gold`, else 0;
     * DCG@k = sum over the top k of gain_i / log2(i + 1);
     * IDCG@k = the DCG of a perfect ranking: min(len(gold), k) gold items in the top slots;
@@ -108,4 +110,16 @@ def ndcg_at_k(ranked: Sequence[int], gold: set[int], k: int) -> float:
     * empty `gold` or k < 1 raises ValueError (nDCG is undefined there; the harness only scores
       claims that have evidence, so an empty gold set reaching this function is a bug upstream).
     """
-    raise NotImplementedError("exercise: implement ndcg_at_k so tests/test_ndcg.py passes")
+    if not gold or k < 1:
+        raise ValueError("nDCG needs at least one gold item and k >= 1")
+
+    dcg = 0.0
+    for rank, item in enumerate(ranked[:k], start=1):
+        if item in gold:
+            dcg += 1 / math.log2(rank + 1)
+
+    ideal = 0.0
+    for rank in range(1, min(len(gold), k) + 1):
+        ideal += 1 / math.log2(rank + 1)
+
+    return dcg / ideal

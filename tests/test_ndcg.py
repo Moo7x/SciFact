@@ -1,4 +1,4 @@
-"""Acceptance tests for `ndcg_at_k` (exercise). Every expected value is worked out by hand in
+"""Acceptance tests for `ndcg_at_k`. Every expected value is worked out by hand in
 the comment beside it, so a failing test tells you which part of the formula is wrong."""
 
 from __future__ import annotations
